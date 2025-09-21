@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+  <head><meta charset="utf-8"><title>FastAPI WebSocket Test</title></head>
+  <body>
+    <h3>FastAPI WebSocket</h3>
+    <input id="msg" placeholder="type message" />
+    <button id="send">Send</button>
+    <pre id="log"></pre>
+
+    <script>
+      const log = (t) => {
+        const el = document.getElementById('log');
+        el.textContent += t + '\n';
+      };
+
+      // use ws:// for local dev, wss:// for TLS
+      const ws = new WebSocket("ws://localhost:8000/ws");
+
+      ws.onopen = () => log("Connected to server");
+      ws.onmessage = (ev) => log("<< " + ev.data);
+      ws.onclose = () => log("Disconnected");
+      ws.onerror = (e) => log("Error: " + e);
+
+      document.getElementById('send').onclick = () => {
+        const v = document.getElementById('msg').value;
+        if (!v) return;
+        ws.send(v);
+        log(">> " + v);
+        document.getElementById('msg').value = '';
+      };
+    </script>
+  </body>
+</html>
